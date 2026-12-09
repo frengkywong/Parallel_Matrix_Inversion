@@ -150,7 +150,7 @@ OpenMP Code already support Repeats Trials so not  need to Loop。
 
 - 10 = Repeats Trial
 - 4 = OpenMP Threads
-程序会自动计算 OpenMP Total Average Execution Time。
+  program will automate calculate OpenMP Total Average Execution Time。
 3. MPI — Run 10 Times
 for ($i=1; $i -le 10; $i++) {
     Write-Host "`nTrial $i"
