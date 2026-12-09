@@ -168,3 +168,23 @@ for ($i=1; $i -le 10; $i++) {
     Write-Host "`nTrial $i"
     .\CudaTestRun.exe "C:\Matrix_Datasets\dataset\matrix_128.txt"
 }
+## Reproduce the benchmark
+
+Open `ParallelMatrixInversion.sln` in Visual Studio 2022 and build the solution in **Release x64**. Python 3.9+, Microsoft MPI, and the CUDA Toolkit are required to run all four implementations.
+
+In Developer PowerShell, change to the folder containing `ParallelMatrixInversion.sln`. Run the following commands:
+
+```powershell
+$mpi = "$env:ProgramFiles\Microsoft MPI\Bin\mpiexec.exe"
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+
+python .\benchmark_public.py --manifest .\datasets-100-20261209-201802.csv --bin .\x64\Release --out ".\results-main-$stamp" --mpiexec "$mpi" --workers 4 --trials 1 --timeout 600
+
+python .\benchmark_public.py --manifest .\datasets-supplement-20261209-210414.csv --bin .\x64\Release --out ".\results-supplement-$stamp" --mpiexec "$mpi" --workers 4 --trials 1 --timeout 600
+
+python .\benchmark_public.py --manifest .\datasets-backup-20261209-210653.csv --bin .\x64\Release --out ".\results-backup-$stamp" --mpiexec "$mpi" --workers 4 --trials 1 --timeout 600
+```
+
+The script downloads the public SuiteSparse Matrix Collection archives from GitHub and records the timing and validation status in `results.csv`. Detailed program output is saved in `console.log`.
+
+The three batches tested 116 distinct matrices. All four implementations passed validation on the same 100 matrices. The performance comparison uses those 100 matrices. The failed runs are retained in the raw results.
