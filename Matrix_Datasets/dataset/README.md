@@ -1,1 +1,1 @@
-Dense integer matrices generated with fixed seeds 2103+N. Strict row diagonal dominance guarantees nonsingularity. First line is N, then N rows. Sizes 128, 256, 512, 1024, 2048.
+Dense integer matrices generated with fixed seeds 2103+N. Strict row diagonal dominance guarantees nonsingularity.  100 of datasets of various sizes. dataset sizes should from small (hundreds of bytes) to very very large (100 Megabytes or GBs)
