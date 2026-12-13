@@ -191,3 +191,96 @@ python .\benchmark_public.py --manifest .\datasets-backup-20261209-210653.csv --
 The script downloads the public SuiteSparse Matrix Collection archives from GitHub and records the timing and validation status in `results.csv`. Detailed program output is saved in `console.log`.
 
 The three batches tested 116 distinct matrices. All four implementations passed validation on the same 100 matrices. The performance comparison uses those 100 matrices. The failed runs are retained in the raw results.
+
+## Manual Testing (Optional)
+
+Use this test to enter a small matrix by hand and compare the results from
+Sequential, OpenMP, MPI, and CUDA using the same input.
+
+### Step 1: Build the solution in Release x64
+
+1. Open `ParallelMatrixInversion.sln` in Visual Studio.
+2. Select **Release** as the solution configuration and **x64** as the platform.
+3. Select **Build → Build Solution**.
+4. Open Developer PowerShell in the folder containing `ParallelMatrixInversion.sln`.
+5. Go to the Release output folder:
+
+```powershell
+cd .\x64\Release
+```
+
+### Step 2: Enter a test matrix
+
+Paste the entire block below into Developer PowerShell. Enter the matrix size
+`N`, followed by `N` rows of `N` space-separated numbers. The script saves the
+matrix as a temporary text file.
+
+```powershell
+$matrix = Join-Path $env:TEMP 'manual_matrix.txt'
+$n = [int](Read-Host 'Enter matrix size N')
+$lines = @("$n")
+
+for ($row = 1; $row -le $n; $row++) {
+    $lines += (Read-Host "Enter row $row with $n numbers")
+}
+
+$lines | Set-Content -LiteralPath $matrix -Encoding ASCII
+```
+
+To use the 2 × 2 example from the presentation, enter:
+
+| Prompt | Input |
+|---|---|
+| Enter matrix size N | `2` |
+| Enter row 1 with 2 numbers | `4 7` |
+| Enter row 2 with 2 numbers | `2 6` |
+
+### Step 3: Run the four implementations
+
+Run the commands one at a time in the **same PowerShell session**. Each
+command uses the matrix saved in Step 2.
+
+**Sequential**
+
+```powershell
+.\SequentialInversion.exe "$matrix"
+```
+
+**OpenMP**
+
+```powershell
+.\OpenMPInversion.exe "$matrix"
+```
+
+When prompted for the number of OpenMP threads, enter `4`.
+
+**MPI**
+
+```powershell
+& "$env:ProgramFiles\Microsoft MPI\Bin\mpiexec.exe" -n 4 .\MPIInversion.exe "$matrix"
+```
+
+This command uses four MPI processes. If Microsoft MPI is installed in a
+different location, use the actual path to `mpiexec.exe`.
+
+**CUDA**
+
+```powershell
+.\CudaTestRun.exe "$matrix"
+```
+
+### Step 4: Check the results
+
+For the 2 × 2 test case, the expected inverse is:
+
+```text
+ 0.6  -0.7
+-0.2   0.4
+```
+
+Check that each implementation reports `PASSED`. If the program displays
+the inverse, compare its entries with the values above. Repeat Step 2 to
+test a different matrix.
+
+This small test checks correctness. See the benchmark section for the
+performance comparison across the 100 validated matrices.
