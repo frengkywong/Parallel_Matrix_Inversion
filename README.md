@@ -160,7 +160,10 @@ for ($i=1; $i -le 10; $i++) {
 If want to change the matrix size?
 "C:\Matrix_Datasets\dataset\matrix_128.txt" change to -> "C:\Matrix_Datasets\dataset\matrix_256.txt" or else
 
-Based on your path ,if your path is storing in the C Drive ,you can follow the path. If else, please check you path , copy your path that install the Matrix_Datasets
+Based on your path ,if your path is storing in the C Drive ,you can follow the path. If else, please check you path , copy your path that install the Matrix_Datasets.
+Then for behind that matrix_128.txt in ..\ matrix_128.txt" is based on the downloaded name is what?
+For Example : 
+you download 1138_bus.tar.gz so will become ..\1138_bus.tar.gz .
 
 
 4. CUDA — Run 10 Times
