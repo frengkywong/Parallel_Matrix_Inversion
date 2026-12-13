@@ -62,7 +62,7 @@ After modifying the Code Generation settings, perform the following steps:
 Open PowerShell or Terminal and navigate to the executable directory:
 
 ```powershell
-cd "C:\ParallelMatrixInversion_Code\ParallelMatrixInversion\x64\Debug"
+cd "C:\ParallelMatrixInversion_Code\ParallelMatrixInversion\x64\Release"
 ```
 
 Execute the CUDA program with the dataset file path as an argument:
