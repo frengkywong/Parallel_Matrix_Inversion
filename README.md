@@ -304,8 +304,8 @@ This command runs with four processes. If Microsoft MPI is installed in a differ
 
 **CUDA**
 
-If you want to run the 4 product simultaneously ,you can copy this command line to terminal:
-
+If you want to run the 4 product simultaneously in the Pop up Screen,you can copy this command line to terminal:
+```powershell
 Write-Host "`n========== SEQUENTIAL ==========" -ForegroundColor Cyan
 & "$bin\SequentialInversion.exe" "$matrix"
 
@@ -317,6 +317,23 @@ mpiexec -n 4 "$bin\MPIInversion.exe" "$matrix"
 
 Write-Host "`n========== CUDA ==========" -ForegroundColor Cyan
 & "$bin\CudaTestRun.exe" "$matrix"
+```
+
+If you want to run the 4 product simultaneously in the terminal Screen,you can copy this command line to terminal:
+```powershell
+Write-Host "`n========== SEQUENTIAL ==========" -ForegroundColor Cyan
+.\SequentialInversion.exe "$matrix"
+
+Write-Host "`n========== OPENMP ==========" -ForegroundColor Cyan
+.\OpenMPInversion.exe "$matrix"
+
+Write-Host "`n========== MPI ==========" -ForegroundColor Cyan
+mpiexec -n 4 .\MPIInversion.exe "$matrix"
+
+Write-Host "`n========== CUDA ==========" -ForegroundColor Cyan
+.\CudaTestRun.exe "$matrix"
+```
+
 
 ### Step 4: Verify the output
 
