@@ -192,42 +192,81 @@ The script downloads the public SuiteSparse Matrix Collection archives from GitH
 
 The three batches tested 116 distinct matrices. All four implementations passed validation on the same 100 matrices. The performance comparison uses those 100 matrices. The failed runs are retained in the raw results.
 
-## Manual Testing (Optional)
+## Manual Testing with Input Validation
 
-Use this test to enter a small matrix by hand and compare the results from
-Sequential, OpenMP, MPI, and CUDA using the same input.
+Enter a matrix manually and use the same input to test Sequential, OpenMP, MPI, and CUDA.
 
-### Step 1: Build the solution in Release x64
+### Step 1: Prepare the Release x64 build
 
 1. Open `ParallelMatrixInversion.sln` in Visual Studio.
-2. Select **Release** as the solution configuration and **x64** as the platform.
-3. Select **Build → Build Solution**.
-4. Open Developer PowerShell in the folder containing `ParallelMatrixInversion.sln`.
-5. Go to the Release output folder:
+2. Select **Release** and **x64**, then select **Build → Build Solution**.
+3. Open **Developer PowerShell** in Visual Studio.
+
+The example below uses `C:\ParallelMatrixInversion_Code\ParallelMatrixInversion\x64\Release`. If your executable files are in a different folder, replace that path in the `cd` command.
+
+### Step 2: Enter and validate a matrix
+
+Paste the entire block into Developer PowerShell. The script checks that the matrix size is an integer from **1 to 2048** and that each row contains **exactly N finite numbers**. If an input is invalid, the script prompts you to enter it again.
 
 ```powershell
-cd .\x64\Release
-```
+cd "C:\ParallelMatrixInversion_Code\ParallelMatrixInversion\x64\Release"
 
-### Step 2: Enter a test matrix
-
-Paste the entire block below into Developer PowerShell. Enter the matrix size
-`N`, followed by `N` rows of `N` space-separated numbers. The script saves the
-matrix as a temporary text file.
-
-```powershell
 $matrix = Join-Path $env:TEMP 'manual_matrix.txt'
-$n = [int](Read-Host 'Enter matrix size N')
+
+# Matrix Size Input Validation
+while ($true) {
+    $inputSize = Read-Host "Enter matrix size N (1-2048)"
+    $n = 0
+
+    if ([int]::TryParse($inputSize, [ref]$n) -and $n -ge 1 -and $n -le 2048) {
+        break
+    }
+
+    Write-Host "Invalid matrix size! Enter an integer between 1 and 2048." -ForegroundColor Red
+}
+
 $lines = @("$n")
 
+# Matrix Row Input Validation
 for ($row = 1; $row -le $n; $row++) {
-    $lines += (Read-Host "Enter row $row with $n numbers")
+    while ($true) {
+        $rowInput = Read-Host "Enter row $row with $n numbers"
+        $values = $rowInput.Trim() -split '\s+'
+
+        if ($values.Count -ne $n) {
+            Write-Host "Invalid input! Enter exactly $n numbers." -ForegroundColor Red
+            continue
+        }
+
+        $valid = $true
+
+        foreach ($value in $values) {
+            $number = 0.0
+
+            if (-not [double]::TryParse($value, [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$number) -or
+                [double]::IsNaN($number) -or
+                [double]::IsInfinity($number)) {
+                $valid = $false
+                break
+            }
+        }
+
+        if (-not $valid) {
+            Write-Host "Invalid input! Only valid finite numbers are allowed." -ForegroundColor Red
+            continue
+        }
+
+        $lines += ($values -join ' ')
+        break
+    }
 }
 
 $lines | Set-Content -LiteralPath $matrix -Encoding ASCII
+
+Write-Host "Matrix dataset created successfully!" -ForegroundColor Green
 ```
 
-To use the 2 × 2 example from the presentation, enter:
+Use the following input to test the 2 × 2 example from the presentation:
 
 | Prompt | Input |
 |---|---|
@@ -235,10 +274,11 @@ To use the 2 × 2 example from the presentation, enter:
 | Enter row 1 with 2 numbers | `4 7` |
 | Enter row 2 with 2 numbers | `2 6` |
 
+To demonstrate input validation, try `0` for the matrix size before entering `2`. For the first row, try `4` to check the number of entries or `4 abc` to check numeric input. Then enter `4 7` to continue.
+
 ### Step 3: Run the four implementations
 
-Run the commands one at a time in the **same PowerShell session**. Each
-command uses the matrix saved in Step 2.
+After `Matrix dataset created successfully!` appears, run the commands individually in the **same Developer PowerShell session**. Each command uses the matrix saved in Step 2.
 
 **Sequential**
 
@@ -260,8 +300,7 @@ When prompted for the number of OpenMP threads, enter `4`.
 & "$env:ProgramFiles\Microsoft MPI\Bin\mpiexec.exe" -n 4 .\MPIInversion.exe "$matrix"
 ```
 
-This command uses four MPI processes. If Microsoft MPI is installed in a
-different location, use the actual path to `mpiexec.exe`.
+This command runs with four processes. If Microsoft MPI is installed in a different folder, replace the `mpiexec.exe` path with its actual location.
 
 **CUDA**
 
@@ -269,18 +308,15 @@ different location, use the actual path to `mpiexec.exe`.
 .\CudaTestRun.exe "$matrix"
 ```
 
-### Step 4: Check the results
+### Step 4: Verify the output
 
-For the 2 × 2 test case, the expected inverse is:
+The expected inverse for this 2 × 2 matrix is:
 
 ```text
  0.6  -0.7
 -0.2   0.4
 ```
 
-Check that each implementation reports `PASSED`. If the program displays
-the inverse, compare its entries with the values above. Repeat Step 2 to
-test a different matrix.
+Check that each implementation reports `PASSED`. If the program displays the inverse, compare it with the expected values above.
 
-This small test checks correctness. See the benchmark section for the
-performance comparison across the 100 validated matrices.
+To test a different matrix, repeat Step 2 and run the desired implementation again. The script generates `manual_matrix.txt` locally. The performance comparison across the 100 validated matrices is documented in the benchmark section.
